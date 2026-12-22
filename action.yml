@@ -1,0 +1,29 @@
+name: hreflint
+description: Check hreflang, canonical, titles and links of a static site
+inputs:
+  path:
+    description: Build folder
+    required: true
+  site:
+    description: Site origin, for example https://example.com
+    default: ""
+  strict:
+    description: Set to true to fail on warnings too
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.13"
+    - shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}/src
+        SITE_PATH: ${{ inputs.path }}
+        SITE_ORIGIN: ${{ inputs.site }}
+        STRICT: ${{ inputs.strict }}
+      run: |
+        args=(check "$SITE_PATH" --format github)
+        if [ -n "$SITE_ORIGIN" ]; then args+=(--site "$SITE_ORIGIN"); fi
+        if [ "$STRICT" = "true" ]; then args+=(--strict); fi
+        python -m hreflint "${args[@]}"
